@@ -17,22 +17,15 @@ import {
 
 export interface NetSalaryCardProps {
   payslip: MyPayslipSummaryItem;
-  isAmountHidden: boolean;
-  onToggleHideAmount: () => void;
   onPressDetail: () => void;
 }
 
-export function NetSalaryCard({
-  payslip,
-  isAmountHidden,
-  onToggleHideAmount,
-  onPressDetail,
-}: NetSalaryCardProps) {
+/** Hiển thị thực lĩnh của phiếu API trả về; nút chi tiết gọi callback điều hướng, không ghi DB. */
+export function NetSalaryCard({ payslip, onPressDetail }: NetSalaryCardProps) {
+  // Định dạng trực tiếp số tiền của phiếu; không lưu hoặc nhận lựa chọn che tiền.
   const periodLabel = formatPeriodMonthYear(payslip.month, payslip.year);
   const formattedDate = formatDate(payslip.publishedAt);
-  const displayAmount = isAmountHidden
-    ? "•••••••• ₫"
-    : formatCurrency(payslip.netSalary);
+  const displayAmount = formatCurrency(payslip.netSalary);
 
   return (
     <View style={styles.card}>
@@ -51,7 +44,7 @@ export function NetSalaryCard({
         </View>
       </View>
 
-      {/* Center block: Net salary label & amount with eye icon */}
+      {/* Số tiền thực lĩnh luôn hiển thị, không kèm nút con mắt. */}
       <View style={styles.salarySection}>
         <Text style={styles.salaryTitle}>THỰC LĨNH</Text>
         <View style={styles.amountRow}>
@@ -62,22 +55,6 @@ export function NetSalaryCard({
           >
             {displayAmount}
           </Text>
-
-          <TouchableOpacity
-            style={styles.eyeButton}
-            onPress={onToggleHideAmount}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isAmountHidden ? "Hiện số tiền thực lĩnh" : "Ẩn số tiền thực lĩnh"
-            }
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons
-              name={isAmountHidden ? "eye-off-outline" : "eye-outline"}
-              size={22}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -179,12 +156,6 @@ const styles = StyleSheet.create({
     color: colors.primaryHover,
     flex: 1,
     marginRight: spacing.sm,
-  },
-  eyeButton: {
-    width: touchTargets.min,
-    height: touchTargets.min,
-    alignItems: "center",
-    justifyContent: "center",
   },
   detailButton: {
     flexDirection: "row",
